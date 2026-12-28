@@ -1,0 +1,72 @@
+/* Match the original report. No sidebar occupies space while reading. */
+#reportNav{display:flex;gap:10px;align-items:center}
+#reportNav select,#reportNav button{display:inline-flex;align-items:center;gap:6px;line-height:1.4;height:34px;padding:0 10px;font-size:13px;color:#344d5c;border:1px solid #dbe3e5;border-radius:8px;background:#fff}
+#reportNav button:hover,#reportNav select:hover{color:var(--teal);background:#f3faf8}
+#reportNav select{padding:0 6px}
+#noteCount{color:var(--teal);font-variant-numeric:tabular-nums}
+#reportNav svg,#rfqFeedback svg,.rf-pin svg{pointer-events:none}
+.order a{-webkit-user-drag:none;-webkit-user-select:text;user-select:text}
+/* The final column's snapshot caption is redundant on the website. */
+thead th:last-child > small{display:none}
+/* Avoid flashing the standalone copy buttons while the page loads. */
+.order .copy-link{display:none!important}
+#rfqFeedback [hidden],#rfqFeedback[hidden]{display:none!important}
+#rfqFeedback{color:#18191c}
+#rfqFeedback button{cursor:pointer;background:#fff;font:inherit}
+#rfqFeedback button:disabled{cursor:default;opacity:.45}
+.rf-floating{position:fixed;z-index:50;box-shadow:0 4px 12px #1028380d,0 12px 38px #1028381a;border:1px solid #e1e4e5;background:#fff;border-radius:20px;color:#171717;max-width:calc(100vw - 16px);font-size:15px;line-height:1.5}
+#commentOffer{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;font-size:14px;white-space:nowrap;border-radius:24px}
+#commentOffer:hover,#rfqFeedback #cancelNote:hover{background:#f5f6f6}
+#commentForm{width:342px;padding:15px 14px 12px}
+#commentForm textarea{display:block;resize:none;outline:none;color:#171717;background:#fff;border:0;width:100%;min-height:48px;max-height:min(30vh,218px);font:16px/1.55 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;padding:2px 5px 6px}
+#commentForm textarea::placeholder{color:#6b7479}
+#commentForm .rf-actions{display:flex;align-items:center;gap:8px;margin-top:7px}
+#commentForm .rf-actions button{display:inline-flex;justify-content:center;align-items:center;min-height:36px;padding:6px 15px;border-radius:22px;font-size:15px;line-height:1.4;font-weight:500;white-space:nowrap}
+#commentForm #trashNote{color:#212326;width:36px;padding:5px;background:transparent}
+#commentForm #trashNote:hover{color:#aa271d;background:#fff0ef}
+#commentForm #cancelNote{margin-left:auto;border:1px solid #e0e2e4}
+#commentForm #saveNote{background:#18191b;color:#fff}
+#commentForm #saveNote:hover:not(:disabled){background:#303134}
+#commentForm #saveNote.rf-danger{background:#ba352c}
+#commentForm .rf-edit-error{color:#a72f21;font-size:13px;margin:5px}
+#deleteQuestion{padding:3px 5px 10px;font-size:16px;font-weight:550}
+#rfqFeedback #commentList{width:375px;max-height:calc(100dvh - 32px);overflow:auto;padding:4px 0 9px;border-radius:16px}
+#commentList .rf-note-heading{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-4px;background:#fff;border-bottom:1px solid #edf0f1;padding:10px 16px}
+#rfqFeedback .rf-note-heading button{color:#4d5b61;font-size:22px;line-height:28px;width:30px;border-radius:50%}
+.rf-items>p{padding:16px 20px;color:var(--muted);font-size:14px;margin:0}
+#rfqFeedback .rf-entry{border-radius:0;text-align:left;padding:12px 18px;display:block;width:100%;white-space:normal;color:var(--ink);overflow-wrap:anywhere}
+#rfqFeedback .rf-entry+.rf-entry{border-top:1px solid #edf0f1}
+#rfqFeedback .rf-entry:hover,#rfqFeedback .rf-note-heading button:hover{background:#f4faf9}
+.rf-entry strong{font-size:12px;color:var(--teal)}
+.rf-entry .rf-quote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.5;color:#576d7a;border-left:2px solid #a1cfc7;padding-left:8px;margin:6px 0}
+.rf-entry .rf-body{display:block;font-size:14px;white-space:pre-wrap;line-height:1.65}
+#noteStatus{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);max-width:calc(100vw - 24px);width:max-content;padding:10px 16px;background:#17393d;color:white;font-size:14px;line-height:1.55;z-index:80;border-radius:12px;box-shadow:0 4px 20px #20384220;pointer-events:none}
+mark.rf-mark{color:inherit;background:#fff1bc;box-shadow:inset 0 -1px #dec15d;padding:1px 0;border-radius:2px;font:inherit}
+mark.rf-mark.rf-active{background:#d4f3ec;box-shadow:inset 0 -2px #0a8a73}
+.rf-pin{display:inline-flex;justify-content:center;align-items:center;vertical-align:middle;margin:-1px 3px 1px 4px;min-width:23px;height:22px;padding:0 4px;gap:3px;color:#006957;background:#dcf4ec;border-radius:7px;user-select:none;-webkit-user-select:none;position:relative;line-height:1;font-size:12px}
+.rf-pin svg{width:15px;height:15px}
+.rf-pin:hover,.rf-pin[aria-expanded=true]{background:var(--teal);color:white}
+.rf-pin[data-more]::after{content:attr(data-more)}
+.rf-keep{white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){
+ .rf-new{animation:rf-bump .2s ease-out}
+ @keyframes rf-bump{0%{transform:scale(.55)}65%{transform:scale(1.14)}100%{transform:scale(1)}}
+}
+@media(max-width:760px){
+ header .wrap{height:auto;min-height:54px;flex-wrap:wrap;gap:6px;padding-block:9px}
+ #reportNav{gap:6px;flex-wrap:wrap}
+ #reportNav select,#reportNav button{font-size:12px;height:32px;padding-inline:7px}
+}
+@media(max-width:545px){
+ header .identity strong{font-size:16px}
+ #reportNav{max-width:100%}
+}
+@media(pointer:coarse){
+ #commentForm .rf-actions button,#commentOffer{min-height:42px}
+ .rf-pin{min-width:29px;height:26px}
+ .rf-pin:before{content:"";position:absolute;inset:-7px -4px}
+}
+@media print{
+ #rfqFeedback,.rf-pin,#reportNav button{display:none!important}
+ mark.rf-mark{background:none;box-shadow:none}
+}

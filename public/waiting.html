@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>RFQ 推荐日报 · 等待今日发布</title>
+  <link rel="stylesheet" href="/comments.css">
+  <style>
+    :root{--teal:#006957}
+    *{box-sizing:border-box}
+    body{margin:0;background:#f4f6f7;color:#102838;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    .wrap{max-width:1600px;margin:auto;padding:0 clamp(16px,3.2vw,56px)}
+    header{background:white;border-bottom:1px solid #dbe3e5}
+    header .wrap{display:flex;justify-content:space-between;align-items:center;min-height:60px;gap:8px;flex-wrap:wrap}
+    .identity{font-size:17px;font-weight:600}
+    .identity span{color:#427369;letter-spacing:1.5px;font-size:13px}
+    .identity i{margin:0 16px;color:#bcc8c8;font-weight:400}
+    h1{font-size:27px;line-height:1.45;margin:28px 0 20px}
+    section{background:white;border:1px solid #dbe3e5;border-radius:14px;text-align:center;padding:72px 16px}
+    svg{color:var(--teal)}
+    h2{font-size:19px;margin:12px 0 6px}
+    p{margin:0;color:#50687a;font-size:14px}
+  </style>
+</head>
+<body>
+  <header><div class="wrap"><div class="identity"><span>RFQ</span><i>/</i>采购商机</div><!--NAV--></div></header>
+  <main class="wrap">
+    <h1>RFQ 推荐日报</h1>
+    <section role="status">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5h6"/>
+      </svg>
+      <h2>今日日报尚未发布</h2>
+      <p id="pendingText">发布后会自动显示，往期日报可在右上角选择日期查看。</p>
+    </section>
+  </main>
+  <script nonce="NONCE" src="/comments.js"></script>
+</body>
+</html>
