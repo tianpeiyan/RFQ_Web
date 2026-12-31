@@ -7,6 +7,8 @@ import { homedir, networkInterfaces } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localName, privateIPv4, officeAddress, rememberOffice } from './office.mjs';
+import { openAuth } from './auth.mjs';
+import { configuration, initializeAdmin, publicOrigin } from './cloud.mjs';
 export { privateIPv4 } from './office.mjs';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
@@ -48,18 +50,23 @@ function currentReport(dir, days, today) {
 }
 
 // Keep the first option tied to the current business day, including before publication.
-function webReport(report, day, days, today, nonce) {
+function webReport(report, day, days, today, nonce, cloud) {
+  const account = cloud ? '<button type="button" id="rfAccount">账号</button>' : '';
+  const panel = cloud ? asset('account.html')+'<script nonce="'+nonce+'">'+asset('account.js')+'</script>' : '';
+  const styles = cloud ? '<link rel="stylesheet" href="/auth.css">'+
+    '<script nonce="'+nonce+'">document.documentElement.style.visibility="hidden"</script>' : '';
   const choices = [today,...days.filter(d=>d<today)].map(d=>
     '<option value="'+d+'"'+(d===day?' selected':'')+'>'+d+(d===today?' · 今天':'')+'</option>').join('');
   const nav = '<div class="date" id="reportNav"><select id="reportDay" aria-label="日报日期">'+choices+'</select>'+
-    (report?'<button id="showNotes" type="button" aria-expanded="false">评论 <b id="noteCount">0</b></button>':'')+'</div>';
-  if (!report) return asset('waiting.html').replace('<!--NAV-->',nav).replace('NONCE',nonce);
-  const end = asset('controls.html') + '<script nonce="' + nonce +
+    (report?'<button id="showNotes" type="button" aria-expanded="false">评论 <b id="noteCount">0</b></button>':'')+account+'</div>';
+  if (!report) return asset('waiting.html').replace('<!--NAV-->',nav).replace('NONCE',nonce)
+    .replace('  <script',()=>panel+'  <script').replace('</head>',styles+'</head>');
+  const end = panel + asset('controls.html') + '<script nonce="' + nonce +
     '" src="/comments.js" data-batch="' + report.batch + '"></script>';
   return report.html
     .replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/i, '')
     .replace('<script>', '<script nonce="' + nonce + '">')
-    .replace('</head>', '<link rel="stylesheet" href="/comments.css"></head>')
+    .replace('</head>', '<link rel="stylesheet" href="/comments.css">'+styles+'</head>')
     .replace(/<div class="date">[^<]*<\/div>/, nav)
     .replace('</body>', () => end + '</body>');
 }
@@ -129,8 +136,14 @@ function localAdapter(address) {
 }
 
 export function app({ reports, state, port=8787, lan=false, address, now=Date.now,
-                      hostName=lan?localName():null, getOfficeAddress, onBound }){
+                      hostName, getOfficeAddress, onBound, cloud=false, origin:external }){
+  if (cloud && (lan || address || getOfficeAddress || hostName)) throw Error('云端仅允许回环监听。');
+  if (cloud) publicOrigin(external);
+  else if (external!==undefined || existsSync(join(state,'auth.sqlite')))
+    throw Error('检测到云端配置或账号库，请使用 --cloud。');
+  if (lan && hostName===undefined) hostName=localName();
   mkdirSync(state,{ recursive:true,mode:0o700 });
+  const auth=cloud ? openAuth(state,now) : null;
   const notes=openNotes(join(state,'comments.sqlite'));
   let localServer,lanServer,timer,pending,checkedAt=0;
   function serve() {
@@ -153,13 +166,55 @@ export function app({ reports, state, port=8787, lan=false, address, now=Date.no
           checkedAt=Date.now();
         }
         const host=(req.headers.host||'').toLowerCase();
-        if(host!==localAddress+':'+localPort && !(hostName && host===hostName+':'+localPort))bad(403,'访问地址不匹配');
-        const origin='http://'+host;
-        if(req.headers.origin && req.headers.origin!==origin)bad(403,'访问地址不匹配');
+        const origin=cloud ? external : 'http://'+host;
+        if(cloud){
+          if(remoteAddress!=='127.0.0.1' || host!==new URL(origin).host ||
+              req.headersDistinct.host?.length!==1 || req.headers['x-forwarded-proto']!=='https')
+            bad(403,'请通过指定的 HTTPS 地址访问。');
+        }else if(host!==localAddress+':'+localPort && !(hostName && host===hostName+':'+localPort))
+          bad(403,'访问地址不匹配');
+        if(req.headers.origin!==undefined && req.headers.origin!==origin)bad(403,'访问地址不匹配');
         const url=new URL(req.url,origin);
         if(url.origin!==origin)bad(403,'请求地址有误');
         const path=url.pathname,method=req.method;
-        if(method!=='GET' && req.headers.origin!==origin)bad(403,'仅支持本站提交');
+        const publicWrite=method==='POST' && ['/api/login','/api/register'].includes(path);
+        if(method!=='GET' && req.headers.origin!==origin){
+          if(auth && !publicWrite)auth.requireUser(req);
+          bad(403,'仅支持本站提交');
+        }
+        if(auth){
+          if(method==='GET' && path==='/auth.css')return send(200,asset('auth.css'),'text/css');
+          if(method==='GET' && path==='/login.js')return send(200,asset('login.js'),'text/javascript');
+          if(method==='GET' && path==='/login'){
+            if(!auth.ready())return send(503,'管理员尚未初始化，请联系部署人员。','text/plain');
+            return send(200,asset('login.html').replace('NONCE',nonce),'text/html');
+          }
+          if(publicWrite){
+            const data=await jsonBody(req);
+            const {day,...credentials}=data;
+            const result=await auth.enter(path,credentials,req,res);
+            if (typeof day==='string' && isDay.test(day) && day<=beijing.format(now())){
+              try {
+                if (listReports(reports).includes(day)) {
+                  readReport(reports,day);
+                  result.day=day;
+                }
+              } catch { /* A missing or incomplete report must not turn a successful signup into an error. */ }
+            }
+            return send(200,result);
+          }
+          if(method==='GET' && path==='/' && !auth.session(req)){
+            const day=url.searchParams.get('day');
+            res.setHeader('Location','/login'+(isDay.test(day)?'?day='+day:''));
+            return send(303,{});
+          }
+          const user=auth.requireUser(req);
+          if(path==='/api/invite' && user.role!=='admin')bad(403,'仅管理员可管理邀请码。');
+          if(['/api/me','/api/logout','/api/invite'].includes(path)){
+            const data=method==='GET'?null:await jsonBody(req);
+            return send(200,await auth.account(path,method,data,req,res));
+          }
+        }
         if(method==='GET' && path==='/comments.js')return send(200,asset('comments.js'),'text/javascript');
         if(method==='GET' && path==='/comments.css')return send(200,asset('comments.css'),'text/css');
         const today=beijing.format(now());
@@ -172,7 +227,7 @@ export function app({ reports, state, port=8787, lan=false, address, now=Date.no
           const day=url.searchParams.get('day')||today;
           if(day>today || (day!==today && !days.includes(day)))bad(404,'这一天没有日报');
           const report=day===today?currentReport(reports,days,today):readReport(reports,day);
-          return send(200,webReport(report,day,days,today,nonce),'text/html');
+          return send(200,webReport(report,day,days,today,nonce,cloud),'text/html');
         }
         const match=path.match(/^\/api\/comments\/(\d{4}-\d\d-\d\d)(?:\/(\d+))?$/);
         if(!match || !['GET','POST','PATCH','DELETE'].includes(method) ||
@@ -180,6 +235,7 @@ export function app({ reports, state, port=8787, lan=false, address, now=Date.no
         const day=match[1];
         if(day>today || !listReports(reports).includes(day))bad(404,'这一天没有日报');
         const data=method==='GET'?null:await jsonBody(req);
+        if(data)auth?.requireUser(req);
         const {batch,html}=readReport(reports,day);
         if(req.headers['x-rfq-batch']!==batch)bad(409,'日报已更新，请刷新页面。');
         if(data)notes.change(method,batch,Number(match[2]),data,html);
@@ -231,12 +287,21 @@ export function app({ reports, state, port=8787, lan=false, address, now=Date.no
     await pending;
     await Promise.all([close(localServer),close(lanServer)]);
     notes.close();
+    auth?.close();
   }
   return {start,stop,refreshNetwork};
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+async function main(){
   process.umask(0o077);
+  const config=configuration(process.argv.slice(2),process.env);
+  if(config?.init)return initializeAdmin(config.state);
+  if(config){
+    const server=app(config);
+    await server.start();
+    console.log('云端模式，仅监听 127.0.0.1:'+config.port);
+    return server;
+  }
   const state=process.env.RFQ_STATE_DIR||join(appDir,'.state');
   const officeIP=join(state,'office-ip');
   const profileFile=join(state,'office-network.json');
@@ -262,5 +327,15 @@ if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   console.log('本机日报 '+urls.local+'/');
   if(urls.lan)console.log('办公内网 '+urls.lan+'/');
   else if(process.argv.includes('--lan'))console.log('没有找到对应的内网地址，当前仅本机可用。');
-  for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.stop().then(()=>process.exit(0)));
+  return server;
+}
+
+if(import.meta.main ?? (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url))){
+  try {
+    const server=await main();
+    if (server) for(const signal of ['SIGINT','SIGTERM'])process.once(signal,()=>server.stop().then(()=>process.exit(0)));
+  } catch(error) {
+    console.error('启动失败，'+error.message);
+    process.exitCode=1;
+  }
 }

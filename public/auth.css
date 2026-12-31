@@ -1,0 +1,39 @@
+.rf-login{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:#f4f7f7}
+.rf-card,.rf-card *{box-sizing:border-box}
+.rf-card{position:relative;width:min(408px,calc(100vw - 28px));padding:clamp(22px,5vw,34px);border-radius:18px;border:1px solid #dbe3e5;background:white;color:#102838;font:15px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;box-shadow:0 12px 40px #14363c0c;text-align:left}
+.rf-card [hidden]{display:none!important}
+.rf-brand{display:flex;align-items:center;gap:12px;font-weight:600}
+.rf-brand span{font-size:13px;letter-spacing:1.5px;color:#006957;border-right:1px solid #ccd9da;padding-right:12px}
+.rf-card h1{font-size:24px;line-height:1.4;margin:24px 0}
+.rf-card h2{font-size:21px;margin:0}
+.rf-card label{display:block;font-size:14px;font-weight:500;margin:14px 0 0}
+.rf-card input:not([type=checkbox]),.rf-card button{font:inherit;border-radius:9px;border:1px solid #cddbdd;padding:9px 12px;width:100%;min-height:44px;background:white;color:inherit;cursor:pointer}
+.rf-card input:not([type=checkbox]){display:block;cursor:text;margin-top:6px;font-size:16px;min-width:0}
+.rf-card :focus-visible{outline:2px solid #128473;outline-offset:2px}
+.rf-card label.rf-check{display:flex;gap:8px;align-items:center;color:#50687a;font-weight:400}
+.rf-check input{accent-color:#006957;width:17px;height:17px;margin:0}
+.rf-card button{margin-top:16px;font-weight:550}
+.rf-card button.rf-primary{background:#006957;color:white;border-color:#006957}
+.rf-card button.rf-primary:hover{background:#005846}
+.rf-card button:disabled{opacity:.5;cursor:wait}
+.rf-card button.rf-switch{border:none;color:#006957;margin:6px 0 -10px}
+.rf-card p,.rf-card small{display:block;color:#50687a;font-size:14px;margin:10px 0}
+.rf-card p.rf-message{color:#9b3d29;margin-bottom:0}
+.rf-card p:empty,#rfCode:empty{display:none}
+dialog.rf-card{position:fixed;margin:auto;max-height:90dvh;overflow-y:auto}
+dialog.rf-card::backdrop{background:#10283857}
+.rf-card button.rf-close{position:absolute;right:12px;top:12px;margin:0;width:44px;border:none;font-size:22px;line-height:1}
+.rf-card details{border-top:1px solid #e1e9ea;padding:0}
+.rf-card details[open]{padding-bottom:16px}
+.rf-card summary{padding:13px 0;cursor:pointer;font-weight:550}
+.rf-card .rf-pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rf-card .rf-pair label{min-width:0}
+#rfCode{display:block;text-align:center;padding:10px 4px;background:#edf7f3;color:#005846;user-select:all;overflow-wrap:anywhere;margin-top:12px;font:16px/1.6 monospace}
+#rfLogout,#rfRevoke{color:#973924}
+#reportNav:has(#rfAccount){flex-wrap:wrap;gap:6px}
+#reportNav #rfAccount{cursor:pointer}
+@media(max-width:640px){
+  header:has(#rfAccount) .wrap{flex-wrap:wrap;gap:8px;padding-block:8px;height:auto}
+  #reportNav:has(#rfAccount){max-width:100%;padding-block:4px}
+  #reportNav:has(#rfAccount) :is(select,button){min-height:38px;padding-inline:6px}
+}
