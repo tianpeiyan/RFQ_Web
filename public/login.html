@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>登录 · RFQ 推荐日报</title>
+  <link rel="stylesheet" href="/auth.css">
+</head>
+<body class="rf-login">
+  <main class="rf-card">
+    <div class="rf-brand"><span>RFQ</span>采购商机</div>
+    <h1>登录推荐日报</h1>
+    <form method="post">
+      <label hidden>邀请码<input name="code" autocomplete="off" placeholder="填写管理员发放的邀请码" disabled></label>
+      <label>用户名<input name="name" autocomplete="username" maxlength="32" required></label>
+      <label>密码<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>
+      <label class="rf-check"><input type="checkbox" name="remember">在此设备记住登录 30 天</label>
+      <p class="rf-message" role="alert"></p>
+      <button class="rf-primary">登录</button>
+    </form>
+    <button type="button" class="rf-switch">首次使用</button>
+  </main>
+  <script nonce="NONCE" src="/login.js"></script>
+</body>
+</html>

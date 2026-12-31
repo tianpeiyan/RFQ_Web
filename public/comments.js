@@ -6,21 +6,28 @@
   const followToday = !new URLSearchParams(location.search).get('day');
   dates.onchange = () => location.assign(dates.selectedIndex===0?'/':'/?day=' + dates.value);
   const batch = document.currentScript.dataset.batch;
+  let stopped=false, poll;
+  window.addEventListener('rfq-stop',()=>{ stopped=true; clearInterval(poll); });
+  function checkSession(response) {
+    if (response.status===401) window.dispatchEvent(new Event('rfq-expired'));
+    if (stopped) throw new Error('请重新登录。');
+  }
   if (!batch) {
     const text = $('pendingText');
     const hint = dates.options.length>1 ? text.textContent : '日报发布后会自动显示。';
     text.textContent=hint;
     async function checkPublication(){
-      if(document.hidden)return;
+      if(stopped||document.hidden)return;
       try{
         const res=await fetch('/api/today',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+        checkSession(res);
         if(!res.ok)throw new Error();
         const state=await res.json();
         if(state.ready || state.today!==day)location.replace('/');
         else text.textContent=hint;
       }catch{ text.textContent='暂时连不上日报主机，正在自动重试。'; }
     }
-    setInterval(checkPublication,30000);
+    poll=setInterval(checkPublication,30000);
     document.addEventListener('visibilitychange',checkPublication);
     return;
   }
@@ -50,6 +57,7 @@
         headers: { 'X-RFQ-Request':'1', 'X-RFQ-Batch':batch, 'Content-Type':'application/json' },
         body: payload && JSON.stringify(payload)
       });
+      checkSession(response);
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || '请求失败，请重试。');
       return result;
@@ -273,6 +281,7 @@
       paint(del?null:comments.find(c=>sameSpan(c,q))?.id);
       if(del)tip('评论已删除',1800);
     }catch(e){
+      if(stopped)return;
       unlock(false);
       error.textContent=e.message;error.hidden=false;locate();
     }
@@ -319,7 +328,7 @@
   }
 
   async function sync(){
-    if(busy||fetching||dragging||document.hidden||(mode&&mode!=='all'))return;
+    if(stopped||busy||fetching||dragging||document.hidden||(mode&&mode!=='all'))return;
     const current=epoch;
     fetching=true;
     try{
@@ -332,6 +341,7 @@
       comments=next.comments;paint();
       if(mode==='all')showList();
     }catch(e){
+      if(stopped)return;
       if(!offline)tip(e.message,5500);
       offline=true;
     }finally{fetching=false}
@@ -372,5 +382,5 @@
   document.addEventListener('visibilitychange',sync);
   window.addEventListener('focus',sync);
   sync();
-  setInterval(sync,6000);
+  poll=setInterval(sync,6000);
 })();

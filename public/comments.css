@@ -12,7 +12,7 @@ thead th:last-child > small{display:none}
 .order .copy-link{display:none!important}
 #rfqFeedback [hidden],#rfqFeedback[hidden]{display:none!important}
 #rfqFeedback{color:#18191c}
-#rfqFeedback button{cursor:pointer;background:#fff;font:inherit}
+#rfqFeedback button{border:0;cursor:pointer;background:#fff;font:inherit}
 #rfqFeedback button:disabled{cursor:default;opacity:.45}
 .rf-floating{position:fixed;z-index:50;box-shadow:0 4px 12px #1028380d,0 12px 38px #1028381a;border:1px solid #e1e4e5;background:#fff;border-radius:20px;color:#171717;max-width:calc(100vw - 16px);font-size:15px;line-height:1.5}
 #commentOffer{display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;font-size:14px;white-space:nowrap;border-radius:24px}
